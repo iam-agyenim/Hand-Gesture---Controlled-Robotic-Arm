@@ -17,7 +17,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # Camera + hand tracking (needed for live mode, not for tests or replay mode).
-vision = ["opencv-python>=4.8", "mediapipe>=0.10"]
+vision = ["opencv-python>=4.8", "mediapipe>=0.10,<0.11"]
 # Only needed to drive the real arm with --real.
 real = ["xarm-python-sdk>=1.13"]
 dev = ["pytest>=7"]

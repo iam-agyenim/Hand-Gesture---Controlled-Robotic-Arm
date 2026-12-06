@@ -1,6 +1,6 @@
 [![Demo: controlling a UFACTORY xArm with hand gestures](docs/demo-preview.gif)](docs/demo.mp4)
 
-*Demo of the original 2024 version on the real xArm (open-hand wrist tracking).*
+
 
 # Hand-Gesture-Controlled Robotic Arm
 

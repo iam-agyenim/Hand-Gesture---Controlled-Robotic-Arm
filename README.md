@@ -90,7 +90,7 @@ See [docs/architecture.md](docs/architecture.md) for the diagram. In short:
 camera → MediaPipe → One Euro filter → gesture classifier → controller (clutch,
 stops) → `SafeArm` → `SimArm` or the xArm SDK. Inside the v2 package
 (`src/gesturearm/`), `SafeArm` is the only path to a motion command. The
-standalone `farming.py` script at the repo root is not part of v2: it talks to
+standalone `legacy/farming.py` script is not part of v2: it talks to
 the arm directly through `XArmAPI` and skips the safety layer. All SDK calls (`set_servo_angle`, `set_mode`, `set_state`,
 `emergency_stop`, `get_servo_angle`, `get_cmdnum`) and their units were checked
 against the official [xArm-Python-SDK](https://github.com/xArm-Developer/xArm-Python-SDK)
@@ -114,12 +114,11 @@ source; the file and line for each is in
 ## Project layout
 
 ```
-legacy/               original 2024 scripts, unchanged
+legacy/               original 2024 scripts, unchanged; farming.py (pick-and-place, added 2026, no safety layer)
 src/gesturearm/       v2 package (config, filters, gestures, controller, safety, arms/)
 tests/                pytest suite (no camera, MediaPipe or arm needed)
 eval/                 latency, jitter, gesture accuracy, arm tracking scripts
 docs/                 architecture diagram, legacy bug list, demo media
-farming.py            standalone pick-and-place script (connects to a real arm, no safety layer)
 RUN_EVAL.md           how to measure latency, jitter, gesture accuracy and tracking
 LEARNING.md           what each milestone teaches
 ```

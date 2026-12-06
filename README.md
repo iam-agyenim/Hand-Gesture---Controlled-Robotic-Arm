@@ -4,9 +4,12 @@
 
 # Hand-Gesture-Controlled Robotic Arm
 
-Move a UFACTORY xArm by moving your hand in front of a webcam. MediaPipe finds
-21 landmarks on the hand; the position of the palm turns the base and lifts the
-shoulder, and rotating the palm turns the wrist.
+Move a UFACTORY xArm by moving your hand in front of a webcam. Of the 21 hand
+landmarks MediaPipe returns, the code uses five (the wrist and the four
+knuckles) to get a palm centre, the index-to-pinky knuckle line to get the
+palm's rotation, and fingertip-to-wrist distances to tell an open palm from a
+fist. Moving the palm turns the base and lifts the shoulder; rotating it turns
+the wrist.
 
 ▶ **[Watch the demo video](docs/demo.mp4)**
 
@@ -85,8 +88,10 @@ live in [`src/gesturearm/default.yaml`](src/gesturearm/default.yaml).
 
 See [docs/architecture.md](docs/architecture.md) for the diagram. In short:
 camera → MediaPipe → One Euro filter → gesture classifier → controller (clutch,
-stops) → `SafeArm` → `SimArm` or the xArm SDK. `SafeArm` is the only path to a
-motion command. All SDK calls (`set_servo_angle`, `set_mode`, `set_state`,
+stops) → `SafeArm` → `SimArm` or the xArm SDK. Inside the v2 package
+(`src/gesturearm/`), `SafeArm` is the only path to a motion command. The
+standalone `legacy/farming.py` script is not part of v2: it talks to
+the arm directly through `XArmAPI` and skips the safety layer. All SDK calls (`set_servo_angle`, `set_mode`, `set_state`,
 `emergency_stop`, `get_servo_angle`, `get_cmdnum`) and their units were checked
 against the official [xArm-Python-SDK](https://github.com/xArm-Developer/xArm-Python-SDK)
 source; the file and line for each is in
@@ -109,12 +114,12 @@ source; the file and line for each is in
 ## Project layout
 
 ```
-legacy/               original 2024 scripts, unchanged
+legacy/               original 2024 scripts, unchanged; farming.py (pick-and-place, added 2026, no safety layer)
 src/gesturearm/       v2 package (config, filters, gestures, controller, safety, arms/)
 tests/                pytest suite (no camera, MediaPipe or arm needed)
 eval/                 latency, jitter, gesture accuracy, arm tracking scripts
 docs/                 architecture diagram, legacy bug list, demo media
-RUN_EVAL.md           how to produce the numbers in the results table
+RUN_EVAL.md           how to measure latency, jitter, gesture accuracy and tracking
 LEARNING.md           what each milestone teaches
 ```
 
@@ -122,3 +127,5 @@ LEARNING.md           what each milestone teaches
 
 Original 2024 version by Richmond Agyenim-Boateng, Pavly Hamin and Dhyey.
 v2 by Richmond Agyenim-Boateng. MIT licence, see [LICENSE](LICENSE).
+
+Built with help from AI coding assistants.

@@ -62,3 +62,48 @@ purpose.
 `ArmInterface`. Everything above them (controller, safety, UI) cannot tell the
 difference, which is what makes it possible to test the whole stack without
 hardware, and makes "simulation by default" cheap.
+
+## Milestone 3: Filtering, hysteresis and a clutch
+
+**What was done.** A YAML config and CLI; a One Euro filter on the landmarks;
+a gesture classifier with hysteresis and debouncing; a controller state
+machine with a clutch, a two-hands stop and a hand-lost timeout; and an
+on-screen overlay showing the state.
+
+**The One Euro filter** (Casiez, Roussel & Vogel, CHI 2012). Landmarks jitter
+by a few pixels even when the hand is still. A plain low-pass filter removes
+jitter but adds lag; a low cutoff is smooth but slow, a high cutoff is fast but
+shaky. The One Euro filter changes its cutoff with speed:
+
+```
+cutoff = min_cutoff + beta * |speed|
+alpha  = 1 / (1 + 1 / (2 * pi * cutoff * dt))
+x_hat  = alpha * x + (1 - alpha) * x_hat_previous
+```
+
+Still hand: low cutoff, smooth. Fast hand: high cutoff, little lag. Two knobs:
+lower `min_cutoff` until the still hand stops shaking, then raise `beta` until
+fast motion stops lagging. `beta` depends on the units: landmarks are in image
+fractions (0-1), so speeds are small numbers and `beta` ends up around 10-20,
+not the 0.0-something seen in examples that use pixels.
+
+**Hysteresis.** Classifying "is this finger straight?" with one threshold
+flickers whenever the value sits near it. With two thresholds (straight above
+1.55, curled only below 1.30), noise inside the band cannot flip the answer.
+Your home thermostat does the same.
+
+**Debouncing.** Even after hysteresis, a single bad frame could flip the
+gesture. A new gesture is only accepted after it has been seen for
+`confirm_frames` frames in a row: about 130 ms at 30 fps.
+
+**The clutch.** Mapping the hand's absolute position to the arm's absolute
+angle (as in 2024) means the arm jumps as soon as the hand appears, and your
+arm's comfortable range limits the robot's range. v2 works like lifting a
+mouse: an open palm engages and records "hand here = arm here"; after that the
+arm moves by the hand's *change* in position. Make a fist, move your hand back,
+open it, and keep going.
+
+**State machines make behaviour checkable.** Writing the controller as four
+named states with explicit transitions (see `docs/architecture.md`) makes
+questions like "can the arm move while stopped?" answerable by reading one
+function, and testable one transition at a time.

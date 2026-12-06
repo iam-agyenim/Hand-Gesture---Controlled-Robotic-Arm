@@ -135,3 +135,21 @@ the tag is there.
 raw landmarks. A log recorded once with a real camera can be replayed through
 different filter settings (`eval/jitter.py --beta ...`), and every number in
 the README can point back to the file it came from.
+
+## Milestone 5: Reporting results honestly
+
+**What was done.** A new README, an MIT licence crediting the original team,
+an architecture diagram, and `RUN_EVAL.md`.
+
+**Empty cells are better than invented ones.** The results table ships with
+`…` in every cell. Each cell can only be filled by running the command in
+RUN_EVAL.md and copying the script's output, and each column says whether the
+number came from the simulator or the real xArm. Someone reading the table
+can then re-run the script on the committed log and get the same number.
+
+**Say what the video shows, and nothing more.** The demo video is of the 2024
+version. The README caption says so, and v2 features (clutch, two-hands stop,
+filter) are not described as shown in it until a new video is recorded.
+
+**Credit.** The 2024 version was a team project; the README, LICENSE and
+`legacy/` keep the names of everyone who built it.

@@ -28,3 +28,37 @@ value to ±360; and the SDK treats angles as **degrees** unless you pass
 error. Lessons: unit mistakes are silent, so write the unit into names and
 comments (`speed_deg_s`), and pass unit flags explicitly instead of trusting
 defaults. The full list is in `docs/legacy-bugs.md`.
+
+## Milestone 2: A safety layer between your code and the motors
+
+**What was done.** `safety.py` holds a `SafeArm` that every command must pass
+through, a `SimArm` that has exactly the same methods as the real wrapper,
+and a numpy-only sim view. The real arm needs `--real` and a typed confirmation.
+
+**Defence in depth.** No single check is trusted. A command is refused or
+shrunk by, in order: a stop/e-stop latch, the controller's own error flag, a
+rate limit, a queue check, joint limits, a per-step speed limit and a deadband.
+If any of these has a bug, the others still limit the damage.
+
+**Clamp, then limit the step.** Clamping keeps the target inside the allowed
+window, but a target can still jump from one edge of the window to the other
+in one frame (for example when MediaPipe mistakes a sleeve for a hand). So the
+step from the last command is capped at `max_speed / command_rate`: at
+30 °/s and 10 commands/s no joint moves more than 3° per command, whatever the
+input does.
+
+**Why a window around the start pose?** Absolute limits alone do not know
+where the arm is. If the arm started outside them, the first clamped command
+would pull it toward the limit. v2 builds the window around wherever the arm
+is when the program starts, intersects it with absolute limits, and refuses to
+start if a driven joint is outside them. Joints that are not driven are locked.
+
+**Latches.** A stop does not undo itself when its cause goes away. After two
+hands are seen, the arm stays stopped until a person presses `r`; an emergency
+stop needs a restart. Robots should fail into a state a human has to leave on
+purpose.
+
+**Same interface, two backends.** `SimArm` and `XArmReal` both implement
+`ArmInterface`. Everything above them (controller, safety, UI) cannot tell the
+difference, which is what makes it possible to test the whole stack without
+hardware, and makes "simulation by default" cheap.

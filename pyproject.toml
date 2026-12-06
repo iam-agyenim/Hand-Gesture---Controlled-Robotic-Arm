@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gesturearm"
+version = "2.0.0"
+description = "Hand-gesture teleoperation for a UFACTORY xArm, simulation-first with a safety layer"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Richmond Agyenim-Boateng" }]
+dependencies = [
+    "numpy>=1.23",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+# Camera + hand tracking (needed for live mode, not for tests or replay mode).
+vision = ["opencv-python>=4.8", "mediapipe>=0.10"]
+# Only needed to drive the real arm with --real.
+real = ["xarm-python-sdk>=1.13"]
+dev = ["pytest>=7"]
+
+[project.scripts]
+gesturearm = "gesturearm.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+gesturearm = ["default.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

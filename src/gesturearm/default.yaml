@@ -1,0 +1,73 @@
+# gesturearm default configuration.
+# Units: joint angles in degrees, speeds in deg/s, accelerations in deg/s^2,
+# times in seconds, image coordinates normalised to [0, 1].
+# Copy this file, edit it, and pass it with:  gesturearm --config my.yaml
+
+arm:
+  ip: "192.168.1.220"      # IP used by the 2024 version; change to your controller's IP
+  num_joints: 7            # 7 for xArm7, 6 for xArm6, 5 for xArm5
+  # Simulation only: starting joint angles (the real arm starts from wherever it is).
+  sim_start_deg: [0, 0, 0, 0, 0, 0, 0]
+
+camera:
+  index: 0
+  width: 1280
+  height: 720
+  mirror: true             # flip horizontally so moving your hand right moves it right on screen
+
+tracking:
+  max_num_hands: 2         # must be 2 so the "two hands = stop" rule can see the second hand
+  min_detection_confidence: 0.6
+  min_tracking_confidence: 0.5
+
+filter:                    # One Euro filter (Casiez, Roussel & Vogel, CHI 2012)
+  enabled: true
+  min_cutoff: 1.0          # Hz. Lower = less jitter when still, more lag
+  beta: 0.05               # higher = less lag when moving fast
+  d_cutoff: 1.0            # Hz, cutoff for the derivative estimate
+
+gestures:
+  # A finger counts as extended when tip-to-wrist / mcp-to-wrist rises above
+  # extend_on, and as curled again only when it falls below extend_off.
+  # The gap between the two is the hysteresis band.
+  extend_on: 1.55
+  extend_off: 1.30
+  confirm_frames: 4        # a new gesture must be seen this many frames in a row
+
+control:
+  # Clutch: an open palm engages control, a fist disengages it (the arm holds).
+  # Motion is relative to where your hand was when you engaged, so the arm
+  # never jumps to "where your hand is".
+  pan_joint: 1             # 1-based joint driven by left/right hand motion (base yaw)
+  lift_joint: 2            # joint driven by up/down hand motion (shoulder)
+  roll_joint: 6            # joint driven by palm rotation (legacy/rotation.py used J6); 0 = off
+  pan_gain_deg: 90.0       # degrees of joint motion per full image width of hand motion
+  lift_gain_deg: 60.0      # degrees per full image height
+  roll_gain: 1.0           # joint degrees per degree of palm rotation
+  pan_sign: -1             # flip to +1 / -1 if the arm moves the wrong way in sim
+  lift_sign: 1
+  roll_sign: 1
+  hand_lost_timeout_s: 0.5 # no hand for this long -> disengage
+
+safety:
+  # Software limits are a window around the pose the arm starts in, intersected
+  # with absolute limits. Joints that are not driven are held where they are.
+  range_from_start_deg:
+    pan: 60
+    lift: 25
+    roll: 90
+  # Absolute limits per joint (J1..Jn). Keep these inside your model's datasheet
+  # range; they are deliberately much tighter than the hardware allows.
+  absolute_limits_deg:
+    - [-120, 120]
+    - [-60, 60]
+    - [-60, 60]
+    - [-60, 60]
+    - [-60, 60]
+    - [-120, 120]
+    - [-120, 120]
+  max_joint_speed_deg_s: 30.0
+  max_joint_acc_deg_s2: 200.0
+  command_rate_hz: 10.0    # at most this many motion commands per second
+  deadband_deg: 0.5        # do not send steps smaller than this
+  max_queued_commands: 2   # real arm: skip sending if the controller queue is longer

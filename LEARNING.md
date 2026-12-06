@@ -107,3 +107,31 @@ open it, and keep going.
 named states with explicit transitions (see `docs/architecture.md`) makes
 questions like "can the arm move while stopped?" answerable by reading one
 function, and testable one transition at a time.
+
+## Milestone 4: Testing a robot without the robot
+
+**What was done.** 56 pytest tests, a GitHub Actions workflow, and four eval
+scripts that compute latency, jitter, gesture accuracy and arm tracking from
+session logs.
+
+**Fake clocks.** Rate limits and timeouts depend on time. The safety layer and
+the simulator take a `clock` function, so tests pass a fake clock and step it
+by exactly 1/30 s. Tests run in about a second and never flake.
+
+**Fakes for the SDK.** The test `FakeXArmAPI` copies the method signatures
+from the SDK source and records every call. The test then checks that
+`set_servo_angle` gets `is_radian=False`, `wait=False` and the capped speed,
+which are exactly the things that went wrong in 2024, without a network or an
+arm.
+
+**Synthetic data: useful for tests, useless as results.** `synthetic.py`
+generates hands of known shape and position, so a test can say "the arm must
+end at -9°" and check it. But those numbers say how the code behaves on
+made-up input, not how well the system works. The eval scripts therefore tag
+synthetic runs as `SYNTHETIC input - do not report`, and the tests check that
+the tag is there.
+
+**Logs as evidence.** Every run can write a JSON-lines log that includes the
+raw landmarks. A log recorded once with a real camera can be replayed through
+different filter settings (`eval/jitter.py --beta ...`), and every number in
+the README can point back to the file it came from.

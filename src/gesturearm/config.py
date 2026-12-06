@@ -36,7 +36,7 @@ class TrackingConfig:
 class FilterConfig:
     enabled: bool = True
     min_cutoff: float = 1.0
-    beta: float = 0.05
+    beta: float = 20.0
     d_cutoff: float = 1.0
 
 

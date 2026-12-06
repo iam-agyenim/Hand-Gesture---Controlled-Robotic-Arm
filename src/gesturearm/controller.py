@@ -96,7 +96,8 @@ class Controller:
         self.state = State.STOPPED
 
     def resume(self) -> bool:
-        """Leave STOPPED. Control stays disengaged until an open palm is shown again."""
+        """Leave STOPPED. Control stays disengaged until an open palm is shown again
+        (an open palm that is already in view must be re-confirmed first)."""
         if self.state == State.ESTOP or not self.arm.resume():
             return False
         self.gestures.reset()
@@ -131,7 +132,10 @@ class Controller:
 
         if self.state == State.STOPPED or self.arm.stopped:
             self.state = State.STOPPED
-            return Status(obs.t, self.state, Gesture.NONE, Gesture.NONE, n,
+            # Keep classifying so the overlay (and the logs) still show the gesture,
+            # but never command anything while stopped.
+            g = self.gestures.update(obs.hands[0] if n else None)
+            return Status(obs.t, self.state, g, self.gestures.raw if n else Gesture.NONE, n,
                           note=f"stopped: {self.arm.stop_reason} (press r to resume)")
 
         if n == 0:

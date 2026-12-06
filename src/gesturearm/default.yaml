@@ -22,8 +22,10 @@ tracking:
 
 filter:                    # One Euro filter (Casiez, Roussel & Vogel, CHI 2012)
   enabled: true
+  # Starting values picked on SYNTHETIC noise only (eval/jitter.py); re-tune
+  # on a real recording with RUN_EVAL.md before trusting them.
   min_cutoff: 1.0          # Hz. Lower = less jitter when still, more lag
-  beta: 0.05               # higher = less lag when moving fast
+  beta: 20.0               # per (normalised unit / s). Higher = less lag when moving fast
   d_cutoff: 1.0            # Hz, cutoff for the derivative estimate
 
 gestures:
